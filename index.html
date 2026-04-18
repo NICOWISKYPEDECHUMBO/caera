@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marcador de Cartas Final</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#111827;
+      --text:#f8fafc;
+      --muted:#94a3b8;
+      --gold:#fbbf24;
+      --green:#22c55e;
+      --red:#ef4444;
+      --shadow:0 10px 24px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial,Helvetica,sans-serif;
+      background:radial-gradient(circle at top,#1e293b,#0f172a 60%);
+      color:var(--text);
+      padding:12px;
+    }
+    .app{max-width:1500px;margin:0 auto}
+    .topbar,.panel{
+      background:rgba(17,24,39,.92);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+    }
+    .topbar{padding:12px;margin-bottom:12px}
+    h1{margin:0;font-size:22px}
+    .sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    button{
+      border:0;border-radius:12px;padding:10px 12px;
+      font-weight:700;cursor:pointer
+    }
+    .btn-reset{background:#334155;color:#fff}
+    .btn-trash{background:var(--red);color:#fff}
+    .btn-all{background:var(--green);color:#052e16}
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .stat{
+      background:rgba(17,24,39,.9);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:10px;
+      box-shadow:var(--shadow);
+    }
+    .stat .label{font-size:12px;color:var(--muted)}
+    .stat .value{font-size:24px;font-weight:700;margin-top:4px}
+    .layout{
+      display:grid;
+      grid-template-columns:1fr 340px;
+      gap:12px;
+    }
+    .panel{padding:10px}
+    .section-title{
+      display:flex;justify-content:space-between;align-items:center;gap:8px;
+      margin:0 0 8px 0;font-size:18px
+    }
+    .hint{font-size:11px;color:var(--muted)}
+    .filters{
+      display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px
+    }
+    .chip{
+      padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.08);
+      cursor:pointer;font-size:13px;border:1px solid rgba(255,255,255,.08)
+    }
+    .chip.active{background:var(--gold);color:#422006;font-weight:700}
+    .rows{display:grid;gap:8px}
+    .row{display:flex;align-items:flex-end;min-height:68px}
+    .suit-label{
+      width:84px;min-width:84px;
+      color:var(--gold);font-weight:700;font-size:13px
+    }
+    .cards-line{
+      flex:1;display:flex;align-items:flex-end;overflow-x:auto;padding-bottom:2px
+    }
+    .card{
+      width:46px;min-width:46px;height:66px;
+      margin-left:-10px;
+      border-radius:10px;border:2px solid #d1d5db;
+      background:linear-gradient(160deg,#fff,#e5e7eb);
+      color:#111827;
+      padding:3px;
+      display:flex;flex-direction:column;justify-content:space-between;
+      position:relative;user-select:none;cursor:pointer;
+      box-shadow:0 6px 12px rgba(0,0,0,.2);
+      font-weight:700;
+    }
+    .card:first-child{margin-left:0}
+    .card.red{color:#b91c1c}
+    .card .top,.card .bottom{font-size:14px;line-height:1}
+    .card .center{font-size:22px;text-align:center;line-height:1}
+    .card .badge{
+      position:absolute;top:1px;right:1px;
+      background:rgba(15,23,42,.88);color:#fff;
+      font-size:9px;border-radius:7px;padding:1px 4px
+    }
+    .card .alert{
+      position:absolute;
+      top:-7px;
+      left:-5px;
+      background:#facc15;
+      color:#111827;
+      font-size:12px;
+      font-weight:900;
+      border-radius:999px;
+      padding:1px 5px;
+      border:1px solid #fff;
+      box-shadow:0 2px 6px rgba(0,0,0,.25)
+    }
+    .tone-double{
+      background:linear-gradient(160deg,#ecfeff 0%,#a5f3fc 45%,#67e8f9 100%)!important;
+      border-color:#06b6d4!important;
+    }
+    .tone-max{
+      background:linear-gradient(160deg,#ecfeff 0%,#99f6e4 45%,#14b8a6 100%)!important;
+      border-color:#0f766e!important;
+    }
+    .friend{
+      background:linear-gradient(160deg,#dcfce7 0%,#86efac 50%,#22c55e 100%)!important;
+      border-color:#15803d!important;
+    }
+    .enemy{
+      background:linear-gradient(160deg,#fee2e2 0%,#fca5a5 50%,#ef4444 100%)!important;
+      border-color:#b91c1c!important;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(46px,1fr));
+      gap:6px;
+      margin-top:8px;
+    }
+    .bin{
+      font-size:54px;text-align:center;line-height:1;margin:6px 0 10px 0;
+      cursor:pointer
+    }
+    .modal-bg{
+      position:fixed;inset:0;background:rgba(0,0,0,.55);
+      display:none;align-items:center;justify-content:center;padding:16px;z-index:50
+    }
+    .modal{
+      width:min(360px,100%);
+      background:#111827;border:1px solid rgba(255,255,255,.1);
+      border-radius:18px;padding:16px;box-shadow:var(--shadow)
+    }
+    .modal h3{margin:0 0 8px 0}
+    .modal p{margin:0 0 12px 0;color:var(--muted);font-size:13px}
+    .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .modal-actions button{padding:14px 10px;font-size:16px}
+    .btn-friend{background:var(--green);color:#052e16}
+    .btn-enemy{background:var(--red);color:#fff}
+    .btn-cancel{background:#334155;color:#fff;margin-top:10px;width:100%}
+    @media (max-width: 900px){
+      .layout{grid-template-columns:1fr}
+      .card{width:50px;min-width:50px;height:72px}
+      .card .top,.card .bottom{font-size:15px}
+      .card .center{font-size:24px}
+      .grid{grid-template-columns:repeat(auto-fit,minmax(50px,1fr))}
+      .suit-label{width:72px;min-width:72px;font-size:12px}
+      h1{font-size:20px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <h1>🂠 Marcador de Cartas</h1>
+      <div class="sub">HTML único, pronto para GitHub e celular. Salva sozinho no navegador.</div>
+      <div class="actions">
+        <button class="btn-reset" onclick="resetMarks()">Resetar Marcadas</button>
+        <button class="btn-trash" onclick="openTrashChoice()">Enviar para Lixeira</button>
+        <button class="btn-all" onclick="clearTrash()">Limpar Lixeira</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="label">Marcadas</div><div class="value" id="statMarked">0</div></div>
+      <div class="stat"><div class="label">Na Lixeira</div><div class="value" id="statTrash">0</div></div>
+      <div class="stat"><div class="label">Restantes</div><div class="value" id="statRemaining">0</div></div>
+    </div>
+
+    <div class="layout">
+      <div class="panel">
+        <div class="section-title">
+          <span>Fila de Marcadas</span>
+          <span class="hint">Clique na carta para desfazer 1</span>
+        </div>
+        <div id="queueRows" class="rows"></div>
+
+        <div class="section-title" style="margin-top:12px">
+          <span>Todas as Cartas</span>
+          <span class="hint">Clique para marcar</span>
+        </div>
+
+        <div class="filters" id="filters"></div>
+        <div id="allCards" class="grid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="bin" onclick="openTrashChoice()">🗑️</div>
+        <div class="section-title">
+          <span>Lixeira</span>
+          <span class="hint">Clique para devolver 1 à fila</span>
+        </div>
+        <div id="trashRows" class="rows"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="trashModal">
+    <div class="modal">
+      <h3>Enviar para lixeira como:</h3>
+      <p>Escolha se o descarte foi de amigo ou inimigo.</p>
+      <div class="modal-actions">
+        <button class="btn-friend" onclick="sendTrash('friend')">😀 Amigo</button>
+        <button class="btn-enemy" onclick="sendTrash('enemy')">😡 Inimigo</button>
+      </div>
+      <button class="btn-cancel" onclick="closeTrashChoice()">Cancelar</button>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'marcador_github_mobile_v2';
+const suits = [
+  {k:'copas', s:'♥', n:'Copas', c:'red'},
+  {k:'espadas', s:'♠', n:'Espadas', c:'black'},
+  {k:'paus', s:'♣', n:'Paus', c:'black'},
+  {k:'ouros', s:'♦', n:'Ouros', c:'red'},
+];
+const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+let activeSuit = 'todas';
+const cards = [];
+const trash = {};
+
+for (const suit of suits) {
+  for (const rank of ranks) {
+    const id = `${suit.k}-${rank}`;
+    cards.push({
+      id,
+      suit: suit.k,
+      sym: suit.s,
+      name: suit.n,
+      color: suit.c,
+      rank,
+      marked: 0,
+      max: rank === 'A' ? 4 : 2
+    });
+    trash[id] = { q: 0, type: '' };
+  }
+}
+
+function saveState() {
+  const state = {
+    activeSuit,
+    cards: Object.fromEntries(cards.map(c => [c.id, c.marked])),
+    trash
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  try {
+    const state = JSON.parse(raw);
+    activeSuit = state.activeSuit || 'todas';
+    for (const c of cards) {
+      if (state.cards && state.cards[c.id] != null) c.marked = Number(state.cards[c.id]) || 0;
+      if (state.trash && state.trash[c.id]) trash[c.id] = state.trash[c.id];
+    }
+  } catch (e) {
+    console.error('Erro ao carregar estado', e);
+  }
+}
+
+function getCard(id) {
+  return cards.find(c => c.id === id);
+}
+
+function getToneClass(card, val) {
+  if (val === card.max) return 'tone-max';
+  if (val === 2) return 'tone-double';
+  return '';
+}
+
+function cardHTML(card, badge, click, extra = '', center = '', showAlert = false) {
+  return `
+    <div class="card ${card.color} ${extra}" onclick="${click}">
+      ${showAlert ? '<div class="alert">!</div>' : ''}
+      <div class="top">${card.rank}${card.sym}</div>
+      <div class="center">${center || card.sym}</div>
+      <div class="bottom">${card.rank}${card.sym}</div>
+      <div class="badge">${badge}</div>
+    </div>
+  `;
+}
+
+function toggleCard(id) {
+  const c = getCard(id);
+  c.marked = (c.marked + 1) % (c.max + 1);
+  saveState();
+  render();
+}
+
+function undoMarked(id) {
+  const c = getCard(id);
+  if (c.marked > 0) c.marked--;
+  saveState();
+  render();
+}
+
+function restoreTrash(id) {
+  const c = getCard(id);
+  if (trash[id].q > 0 && c.marked < c.max) {
+    trash[id].q--;
+    c.marked++;
+    if (trash[id].q === 0) trash[id].type = '';
+    saveState();
+    render();
+  }
+}
+
+function resetMarks() {
+  for (const c of cards) c.marked = 0;
+  saveState();
+  render();
+}
+
+function clearTrash() {
+  for (const id in trash) {
+    trash[id].q = 0;
+    trash[id].type = '';
+  }
+  saveState();
+  render();
+}
+
+function openTrashChoice() {
+  const totalMarked = cards.reduce((a,c) => a + c.marked, 0);
+  if (!totalMarked) return;
+  document.getElementById('trashModal').style.display = 'flex';
+}
+
+function closeTrashChoice() {
+  document.getElementById('trashModal').style.display = 'none';
+}
+
+function sendTrash(type) {
+  for (const c of cards) {
+    if (c.marked > 0) {
+      trash[c.id].q += c.marked;
+      trash[c.id].type = type;
+      c.marked = 0;
+    }
+  }
+  closeTrashChoice();
+  saveState();
+  render();
+}
+
+function setSuitFilter(suit) {
+  activeSuit = suit;
+  saveState();
+  render();
+}
+
+function renderFilters() {
+  const opts = [{k:'todas', label:'Todas'}, ...suits.map(s => ({k:s.k, label:`${s.s} ${s.n}`}))];
+  document.getElementById('filters').innerHTML = opts.map(o =>
+    `<div class="chip ${activeSuit === o.k ? 'active' : ''}" onclick="setSuitFilter('${o.k}')">${o.label}</div>`
+  ).join('');
+}
+
+function renderQueue() {
+  document.getElementById('queueRows').innerHTML = suits.map(s => {
+    const arr = cards.filter(c => c.suit === s.k && c.marked > 0);
+    return `
+      <div class="row">
+        <div class="suit-label">${s.s} ${s.n}</div>
+        <div class="cards-line">
+          ${arr.map(c => cardHTML(c, `${c.marked}`, `undoMarked('${c.id}')`, getToneClass(c, c.marked), '', c.marked === c.max)).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTrash() {
+  document.getElementById('trashRows').innerHTML = suits.map(s => {
+    const arr = cards.filter(c => c.suit === s.k && trash[c.id].q > 0);
+    return `
+      <div class="row">
+        <div class="suit-label">${s.s} ${s.n}</div>
+        <div class="cards-line">
+          ${arr.map(c => {
+            const info = trash[c.id];
+            const extra = info.type === 'friend' ? 'friend' : 'enemy';
+            const emoji = info.type === 'friend' ? '😀' : '😡';
+            return cardHTML(c, `${info.q}`, `restoreTrash('${c.id}')`, extra, emoji, false);
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAllCards() {
+  const visible = cards.filter(c => activeSuit === 'todas' || c.suit === activeSuit);
+  document.getElementById('allCards').innerHTML = visible.map(c =>
+    cardHTML(c, `${c.marked}/${c.max}`, `toggleCard('${c.id}')`, getToneClass(c, c.marked), '', c.marked === c.max)
+  ).join('');
+}
+
+function renderStats() {
+  const marked = cards.reduce((a,c) => a + c.marked, 0);
+  const trashCount = Object.values(trash).reduce((a,t) => a + t.q, 0);
+  const total = cards.reduce((a,c) => a + c.max, 0);
+  document.getElementById('statMarked').textContent = marked;
+  document.getElementById('statTrash').textContent = trashCount;
+  document.getElementById('statRemaining').textContent = total - marked - trashCount;
+}
+
+function render() {
+  renderFilters();
+  renderQueue();
+  renderTrash();
+  renderAllCards();
+  renderStats();
+}
+
+loadState();
+render();
+</script>
+</body>
+</html>
